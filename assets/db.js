@@ -62,6 +62,7 @@ function mapRow(row) {
     // Inventario: número = existencias controladas; null = sin control (siempre disponible)
     existencias: typeof row.existencias === 'number' ? row.existencias : null,
     agotado: typeof row.existencias === 'number' && row.existencias <= 0,
+    envioGratis: row.envio_gratis === true,
     orden: row.orden,
     variantGroup: row.variant_group || '',
     variantLabel: row.variant_label || '',
@@ -104,7 +105,7 @@ function buildGroupCard(variants) {
 
 // Columnas públicas — deja fuera `notas` (uso interno, no debe llegar
 // al navegador de un visitante ni verse en la pestaña Red).
-const PUBLIC_COLUMNS = 'id, sku, categoria, nombre, descripcion, kilate, precio, largo, grosor, eslabon, placa, peso, foto_url, fotos, destacado, activo, orden, variant_group, variant_label, venta_online, existencias';
+const PUBLIC_COLUMNS = 'id, sku, categoria, nombre, descripcion, kilate, precio, largo, grosor, eslabon, placa, peso, foto_url, fotos, destacado, activo, orden, variant_group, variant_label, venta_online, existencias, envio_gratis';
 
 // Trae TODO el catálogo público, agrupado por categoría —
 // equivalente al viejo objeto CATALOG de assets/catalog.js,

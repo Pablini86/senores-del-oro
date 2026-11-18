@@ -11,8 +11,8 @@
 <meta property="og:image" id="ogImage" content="https://senoresdeloro.com/assets/SEN_ORES_DEL_ORO_NEGRO_CON_DORADO.png">
 <meta property="og:url" id="ogUrl" content="https://senoresdeloro.com/producto.html">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/style.css?v=20261118c">
-<script src="assets/pixel.js?v=20261118c"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261118d">
+<script src="assets/pixel.js?v=20261118d"></script>
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
@@ -366,10 +366,10 @@
 </div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="assets/config.js?v=20261118c"></script>
-<script src="assets/db.js?v=20261118c"></script>
-<script src="assets/cart.js?v=20261118c"></script>
-<script src="assets/partials.js?v=20261118c"></script>
+<script src="assets/config.js?v=20261118d"></script>
+<script src="assets/db.js?v=20261118d"></script>
+<script src="assets/cart.js?v=20261118d"></script>
+<script src="assets/partials.js?v=20261118d"></script>
 <script>
 mountLayout({ navVariant: 'default' });
 
@@ -555,7 +555,7 @@ function renderProduct(item, cat, variants) {
             </a>`}
           </div>
           <p class="cart-err" id="buyNowErr" style="margin-top:14px;max-width:420px" hidden></p>
-          <p class="prod-trust">${cat === 'unicas' ? 'Pieza única — cuando se va, no regresa.' : (sellOnline ? `Envío asegurado · entrega en ${entregaPara(cat)}` : 'Hecho en Guadalajara')}</p>
+          <p class="prod-trust">${cat === 'unicas' ? 'Pieza única — cuando se va, no regresa.' : (sellOnline ? `${item.envioGratis ? 'Envío GRATIS' : 'Envío asegurado'} · entrega en ${entregaPara(cat)}` : 'Hecho en Guadalajara')}</p>
           ${sellOnline ? renderTrustBadges(entregaPara(cat)) : ''}
         </div>
       </div>

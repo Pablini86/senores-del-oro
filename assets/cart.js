@@ -139,7 +139,8 @@ const Cart = (function () {
     // Subtotal / envío / total a partir de las líneas ya resueltas.
     summary(lines) {
       const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
-      const envioGratis = subtotal >= ENVIO_GRATIS_DESDE || subtotal === 0;
+      // Gratis: por monto, o si alguna pieza del carrito tiene "Envío gratis" en el Admin
+      const envioGratis = subtotal >= ENVIO_GRATIS_DESDE || subtotal === 0 || lines.some(l => l.item && l.item.envioGratis);
       const envio = envioGratis ? 0 : ENVIO_COSTO;
       return { subtotal, envio, total: subtotal + envio, envioGratis };
     },

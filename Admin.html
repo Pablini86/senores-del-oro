@@ -928,6 +928,10 @@ body {
         <input type="checkbox" id="fOnline" checked style="display:none">
         <span class="dot"></span> Se vende en línea
       </label>
+      <label class="status-pill" id="pillEnvio">
+        <input type="checkbox" id="fEnvioGratis" style="display:none">
+        <span class="dot"></span> Envío gratis
+      </label>
     </div>
 
     <div class="form-card">
@@ -1052,8 +1056,8 @@ body {
 
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>/* El Admin no se puede mostrar dentro de otra página (anti-clickjacking) */ if (window.top !== window.self) { window.top.location = window.self.location; }</script>
-<script src="assets/config.js?v=20261118c"></script>
-<script src="assets/db.js?v=20261118c"></script>
+<script src="assets/config.js?v=20261118d"></script>
+<script src="assets/db.js?v=20261118d"></script>
 <script>
 // ══════════════════════════════════════
 //  ESTADO
@@ -1282,7 +1286,7 @@ function renderTable() {
           : `<span class="foto-dot empty"></span>`}
       </td>
       <td><span class="td-sku">${item.sku}</span></td>
-      <td class="td-nombre">${item.nombre}${item.destacado ? ' <span style="font-size:9px;color:var(--oro-ink)">★</span>' : ''}${item.activo ? '' : ' <span style="font-size:9px;color:var(--rojo)">· oculta</span>'}</td>
+      <td class="td-nombre">${item.nombre}${item.destacado ? ' <span style="font-size:9px;color:var(--oro-ink)">★</span>' : ''}${item.activo ? '' : ' <span style="font-size:9px;color:var(--rojo)">· oculta</span>'}${item.envioGratis ? ' <span style="font-size:9px;color:var(--oro-ink)">· envío gratis</span>' : ''}</td>
       <td><span class="cat-badge">${categoriaLabel(item.categoria)}</span></td>
       <td style="font-size:10px;color:var(--text-faint)">${item.variantGroup ? `${item.variantGroup}${item.variantLabel ? ' · ' + item.variantLabel : ''}` : '—'}</td>
       <td class="td-precio">${formatPrecio(item.precio) || '—'}</td>
@@ -1538,6 +1542,7 @@ function itemToPayload(item) {
     destacado: item.destacado,
     venta_online: item.ventaOnline !== false,
     existencias: item.existencias ?? null,
+    envio_gratis: !!item.envioGratis,
     orden: item.orden,   // conservar la posición en el catálogo al deshacer un borrado
     variant_group: item.variantGroup || null,
     variant_label: item.variantLabel || null,
@@ -1646,6 +1651,7 @@ function fillForm(item) {
   document.getElementById('fActivo').checked = item.activo !== false;
   document.getElementById('fDestacado').checked = !!item.destacado;
   document.getElementById('fOnline').checked = item.ventaOnline !== false;
+  document.getElementById('fEnvioGratis').checked = !!item.envioGratis;
   document.getElementById('fCategoria').value = item.categoria || 'cadenas';
   document.getElementById('deleteBtn').style.display = 'inline-block';
   document.getElementById('duplicateBtn').style.display = 'inline-block';
@@ -1668,6 +1674,7 @@ function clearForm() {
   document.getElementById('fActivo').checked = true;
   document.getElementById('fDestacado').checked = false;
   document.getElementById('fOnline').checked = true;
+  document.getElementById('fEnvioGratis').checked = false;
   document.getElementById('deleteBtn').style.display = 'none';
   document.getElementById('duplicateBtn').style.display = 'none';
   updateCatFields();
@@ -1697,10 +1704,12 @@ function refreshStatusPills() {
   document.getElementById('pillActivo').classList.toggle('on', document.getElementById('fActivo').checked);
   document.getElementById('pillDestacado').classList.toggle('on', document.getElementById('fDestacado').checked);
   document.getElementById('pillOnline').classList.toggle('on', document.getElementById('fOnline').checked);
+  document.getElementById('pillEnvio').classList.toggle('on', document.getElementById('fEnvioGratis').checked);
 }
 document.getElementById('fActivo').addEventListener('change', refreshStatusPills);
 document.getElementById('fDestacado').addEventListener('change', refreshStatusPills);
 document.getElementById('fOnline').addEventListener('change', refreshStatusPills);
+document.getElementById('fEnvioGratis').addEventListener('change', refreshStatusPills);
 
 // ══════════════════════════════════════
 //  GENERAR SKU
@@ -1884,6 +1893,7 @@ async function savePiece() {
       activo: document.getElementById('fActivo').checked,
       destacado: document.getElementById('fDestacado').checked,
       venta_online: document.getElementById('fOnline').checked,
+      envio_gratis: document.getElementById('fEnvioGratis').checked,
       variant_group: document.getElementById('fVariantGroup').value.trim() || null,
       variant_label: document.getElementById('fVariantLabel').value.trim() || null,
     };
