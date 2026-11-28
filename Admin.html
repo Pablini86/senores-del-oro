@@ -2039,7 +2039,11 @@ function openOrder(id) {
       <div class="field"><label>Paquetería</label><input id="oPaqueteria" value="${escH(o.paqueteria)}" placeholder="DHL, Estafeta, FedEx…"></div>
       <div class="field"><label>Número de guía</label><input id="oGuia" value="${escH(o.guia)}"></div>
       <div class="field"><label>Notas internas</label><textarea id="oNotas" rows="2">${escH(o.notas)}</textarea></div>
-      ${tel ? `<a class="btn secondary sm" style="text-decoration:none" target="_blank" href="https://wa.me/${tel}?text=${encodeURIComponent(avisoTxt)}">Avisar al cliente por WhatsApp</a>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${tel ? `<a class="btn secondary sm" style="text-decoration:none" target="_blank" href="https://wa.me/${tel}?text=${encodeURIComponent(avisoTxt)}">Avisar al cliente por WhatsApp</a>` : ''}
+        ${o.cliente_email ? `<button type="button" class="btn secondary sm" id="oMailBtn" onclick="avisarPorCorreo()">Avisar al cliente por correo</button>` : ''}
+      </div>
+      ${o.cliente_email ? `<div style="font-size:12px;opacity:.6;margin-top:6px">El correo lleva paquetería, guía y dirección. Se guarda el pedido antes de mandarlo.</div>` : ''}
     </div>`;
   document.getElementById('orderDrawer').classList.add('open');
   document.getElementById('orderOverlay').classList.add('open');
@@ -2051,8 +2055,32 @@ function closeOrder() {
   openOrderId = null;
 }
 
-async function saveOrder() {
+// Guarda el pedido y le manda al cliente el correo "Tu pedido va en camino"
+async function avisarPorCorreo() {
   if (!openOrderId) return;
+  const btn = document.getElementById('oMailBtn');
+  if (!document.getElementById('oGuia').value.trim() &&
+      !confirm('El pedido no tiene número de guía. ¿Mandar el correo de todos modos?')) return;
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const ok = await saveOrder(true);
+    if (!ok) return;
+    const { data } = await sbClient.auth.getSession();
+    const r = await fetch(CHECKOUT_ENDPOINT.replace(/\/checkout$/, '/aviso-envio'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (data.session?.access_token || '') },
+      body: JSON.stringify({ id: openOrderId }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) showToast('Correo enviado a ' + j.to, '');
+    else showToast({ correo_no_configurado: 'El correo todavía no está configurado (Resend)', sin_correo: 'Este pedido no tiene correo', no_autorizado: 'Sesión vencida: vuelve a entrar' }[j.error] || 'No se pudo enviar el correo', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Avisar al cliente por correo';
+  }
+}
+
+async function saveOrder(keepOpen) {
+  if (!openOrderId) return false;
   const upd = {
     estado: document.getElementById('oEstado').value,
     paqueteria: document.getElementById('oPaqueteria').value.trim() || null,
@@ -2062,11 +2090,13 @@ async function saveOrder() {
   const { data, error } = await sbClient.from('orders').update(upd).eq('id', openOrderId).select('id');
   if (error || !data || !data.length) {
     showToast(error ? 'No se guardó: ' + error.message : 'No se guardó (¿sesión de administrador?)', 'error');
-    return;
+    return false;
   }
+  if (keepOpen === true) { loadOrders(); return true; }
   showToast('Pedido actualizado', '');
   closeOrder();
   loadOrders();
+  return true;
 }
 
 // ══════════════════════════════════════
