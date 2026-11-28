@@ -11,8 +11,8 @@
 <meta property="og:image" id="ogImage" content="https://senoresdeloro.com/assets/SEN_ORES_DEL_ORO_NEGRO_CON_DORADO.png">
 <meta property="og:url" id="ogUrl" content="https://senoresdeloro.com/producto.html">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/style.css?v=20261128a">
-<script src="assets/pixel.js?v=20261128a"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261128b">
+<script src="assets/pixel.js?v=20261128b"></script>
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
@@ -366,10 +366,10 @@
 </div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="assets/config.js?v=20261128a"></script>
-<script src="assets/db.js?v=20261128a"></script>
-<script src="assets/cart.js?v=20261128a"></script>
-<script src="assets/partials.js?v=20261128a"></script>
+<script src="assets/config.js?v=20261128b"></script>
+<script src="assets/db.js?v=20261128b"></script>
+<script src="assets/cart.js?v=20261128b"></script>
+<script src="assets/partials.js?v=20261128b"></script>
 <script>
 mountLayout({ navVariant: 'default' });
 
@@ -484,6 +484,7 @@ function openBuySummary(item, cat) {
           <div class="cart-row total"><span>Total a pagar</span><span>${money(total)} MXN</span></div>
         </div>
         <p class="buy-modal-note">Entrega en ${esc(entregaPara(cat))}. En el siguiente paso capturas tu dirección y pagas con tarjeta de forma segura (Stripe). Te llega la confirmación a tu correo.</p>
+        <p class="buy-modal-note warn"><strong>Revisa bien tus datos de envío</strong> (calle, número exterior e interior, colonia, código postal y teléfono): enviamos exactamente a esa dirección.</p>
         <p class="cart-err" id="buyNowErr" hidden></p>
         <div class="cart-actions">
           <button type="button" class="cart-btn" id="buyGo">Pagar ${money(total)}</button>

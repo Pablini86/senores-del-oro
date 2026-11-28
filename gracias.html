@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gracias por tu compra — Señores del Oro</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style.css?v=20261128a">
-<script src="assets/pixel.js?v=20261128a"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261128b">
+<script src="assets/pixel.js?v=20261128b"></script>
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
@@ -42,10 +42,10 @@
 <div id="site-footer"></div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="assets/config.js?v=20261128a"></script>
-<script src="assets/db.js?v=20261128a"></script>
-<script src="assets/cart.js?v=20261128a"></script>
-<script src="assets/partials.js?v=20261128a"></script>
+<script src="assets/config.js?v=20261128b"></script>
+<script src="assets/db.js?v=20261128b"></script>
+<script src="assets/cart.js?v=20261128b"></script>
+<script src="assets/partials.js?v=20261128b"></script>
 <script>
 mountLayout({ navVariant: 'coleccion' });
 
@@ -93,6 +93,16 @@ mountLayout({ navVariant: 'coleccion' });
       <h1>Gracias por tu compra</h1>
       <p class="thanks-total">${money(s.amount_total)} ${s.currency}</p>
       <p>Tu pago quedó confirmado. Te llegará un recibo a tu correo.</p>
+      ${s.envio ? (() => {
+        const e = s.envio, esc = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const dir = [e.linea1, e.linea2, [e.cp, e.ciudad].filter(Boolean).join(' '), e.estado].filter(Boolean);
+        const wa = `https://wa.me/${SITE_WA_NUMBER}?text=${encodeURIComponent('Hola, acabo de comprar en la página y necesito corregir mi dirección de envío.')}`;
+        return `<div class="thanks-ship">
+          <span class="thanks-ship-label">Enviaremos tu pedido a</span>
+          <p>${dir.map(esc).join('<br>')}</p>
+          <p class="thanks-ship-warn">Revísala bien. Si algo está mal o falta el número interior, <a href="${wa}" target="_blank" rel="noopener">avísanos por WhatsApp hoy mismo</a> antes de que salga tu paquete.</p>
+        </div>`;
+      })() : ''}
       <p>Te escribimos por WhatsApp para confirmar tu envío y mandarte la guía de rastreo.</p>
       ${actions}`);
     return;
