@@ -11,8 +11,8 @@
 <meta property="og:image" id="ogImage" content="https://senoresdeloro.com/assets/SEN_ORES_DEL_ORO_NEGRO_CON_DORADO.png">
 <meta property="og:url" id="ogUrl" content="https://senoresdeloro.com/producto.html">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/style.css?v=20261118d">
-<script src="assets/pixel.js?v=20261118d"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261128a">
+<script src="assets/pixel.js?v=20261128a"></script>
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
@@ -366,10 +366,10 @@
 </div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="assets/config.js?v=20261118d"></script>
-<script src="assets/db.js?v=20261118d"></script>
-<script src="assets/cart.js?v=20261118d"></script>
-<script src="assets/partials.js?v=20261118d"></script>
+<script src="assets/config.js?v=20261128a"></script>
+<script src="assets/db.js?v=20261128a"></script>
+<script src="assets/cart.js?v=20261128a"></script>
+<script src="assets/partials.js?v=20261128a"></script>
 <script>
 mountLayout({ navVariant: 'default' });
 
@@ -450,8 +450,60 @@ function selectVariant(sku, variants, cat) {
   renderProduct(next, cat, variants);
 }
 
+// Resumen antes de pagar ("Comprar ahora"): pieza, envío, total y entrega.
+// Así el cliente ve el costo de envío ANTES de llegar a Stripe.
+function openBuySummary(item, cat) {
+  const money = n => '$' + Number(n || 0).toLocaleString('es-MX');
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const gratis = item.envioGratis || item.precio >= ENVIO_GRATIS_DESDE;
+  const envio = gratis ? 0 : ENVIO_COSTO;
+  const total = item.precio + envio;
+  document.getElementById('buySummary')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'buySummary';
+  wrap.className = 'buy-modal-wrap';
+  wrap.innerHTML = `
+    <div class="buy-modal" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+      <div class="cart-head">
+        <span class="cart-head-title" id="buyTitle">Resumen de tu compra</span>
+        <button type="button" class="cart-close" data-close aria-label="Cerrar">&#10005;</button>
+      </div>
+      <div class="buy-modal-body">
+        <div class="cart-line">
+          <div class="cart-line-img">${item.foto ? `<img src="${esc(fotoSized(item.foto, 200))}" alt="">` : '<span class="cart-line-ph"></span>'}</div>
+          <div class="cart-line-info">
+            <div class="cart-line-name">${esc(item.nombre)}</div>
+            <div class="cart-line-sku">${esc(item.sku)}${item.variantLabel ? ' · ' + esc(item.variantLabel) : ''}</div>
+            <div class="cart-line-price">Cantidad: 1</div>
+          </div>
+          <div class="cart-line-total">${money(item.precio)}</div>
+        </div>
+        <div class="cart-summary">
+          <div class="cart-row"><span>Pieza</span><span>${money(item.precio)}</span></div>
+          <div class="cart-row"><span>Envío asegurado</span><span>${gratis ? 'GRATIS' : money(envio)}</span></div>
+          <div class="cart-row total"><span>Total a pagar</span><span>${money(total)} MXN</span></div>
+        </div>
+        <p class="buy-modal-note">Entrega en ${esc(entregaPara(cat))}. En el siguiente paso capturas tu dirección y pagas con tarjeta de forma segura (Stripe). Te llega la confirmación a tu correo.</p>
+        <p class="cart-err" id="buyNowErr" hidden></p>
+        <div class="cart-actions">
+          <button type="button" class="cart-btn" id="buyGo">Pagar ${money(total)}</button>
+          <button type="button" class="cart-btn ghost" data-close>Seguir viendo</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const close = () => { wrap.classList.remove('open'); setTimeout(() => wrap.remove(), 250); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-close]')) close(); });
+  const go = wrap.querySelector('#buyGo');
+  go.onclick = () => buyNowCheckout(item, go, `Pagar ${money(total)}`);
+  requestAnimationFrame(() => wrap.classList.add('open'));
+  go.focus();
+}
+
 // ── RENDER PRODUCT ──
-async function buyNowCheckout(item, btn) {
+async function buyNowCheckout(item, btn, label) {
   const err = document.getElementById('buyNowErr');
   btn.disabled = true; btn.textContent = 'Redirigiendo…';
   if (err) err.hidden = true;
@@ -470,7 +522,7 @@ async function buyNowCheckout(item, btn) {
     if (json.error === 'pieza_no_disponible' || json.error === 'sin_existencias') msg = 'Esta pieza ya no está disponible. Pregunta por WhatsApp.';
     if (json.error === 'tienda_apagada') msg = 'La tienda en línea no está disponible en este momento. Pregunta por WhatsApp.';
   } catch (e) { console.error(e); }
-  btn.disabled = false; btn.textContent = 'Comprar ahora';
+  btn.disabled = false; btn.textContent = label || 'Comprar ahora';
   if (err) { err.textContent = msg; err.hidden = false; }
 }
 
@@ -554,7 +606,6 @@ function renderProduct(item, cat, variants) {
               ${agotado ? 'Preguntar disponibilidad' : 'Consultar por WhatsApp'}
             </a>`}
           </div>
-          <p class="cart-err" id="buyNowErr" style="margin-top:14px;max-width:420px" hidden></p>
           <p class="prod-trust">${cat === 'unicas' ? 'Pieza única — cuando se va, no regresa.' : (sellOnline ? `${item.envioGratis ? 'Envío GRATIS' : 'Envío asegurado'} · entrega en ${entregaPara(cat)}` : 'Hecho en Guadalajara')}</p>
           ${sellOnline ? renderTrustBadges(entregaPara(cat)) : ''}
         </div>
@@ -566,7 +617,7 @@ function renderProduct(item, cat, variants) {
   });
 
   const buyBtn = document.getElementById('buyNowBtn');
-  if (buyBtn) buyBtn.onclick = () => buyNowCheckout(item, buyBtn);
+  if (buyBtn) buyBtn.onclick = () => openBuySummary(item, cat);
 
   const addBtn = document.getElementById('addCartBtn');
   if (addBtn && typeof Cart !== 'undefined') {
